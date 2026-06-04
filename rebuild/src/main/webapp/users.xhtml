@@ -1,0 +1,59 @@
+<!-- user.xhtml -->
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:h="jakarta.faces.html"
+                xmlns:ui="jakarta.faces.facelets"
+                xmlns:f="jakarta.faces.core"
+                template="/WEB-INF/layout/simple.xhtml">
+
+    <ui:define name="headIncludes">
+        <h:outputStylesheet library="css" name="login.css"/>
+    </ui:define>
+
+    <ui:define name="wrapper">
+
+        <div class="form-container">
+
+            <h2 class="form-title">User Registration and Login</h2>
+
+            <h:form id="userForm" styleClass="form-block">
+                <h:messages globalOnly="true" layout="list" styleClass="messages"/>
+                <h:panelGrid columns="2" cellpadding="5" styleClass="form-grid">
+
+                    <h:outputLabel for="username" value="Username:" />
+                    <h:panelGroup>
+                        <h:inputText id="username" value="#{userBean.name}" required="true" styleClass="form-control" />
+                        <h:message for="username" styleClass="field-error"/>
+                    </h:panelGroup>
+
+                    <h:outputLabel for="password" value="Password:" />
+                    <h:inputSecret id="password" value="#{userBean.password}" required="true" styleClass="form-control" />
+
+                    <h:outputText />
+                    <h:panelGroup>
+                        <h:commandButton value="Register" action="#{userBean.addUser}" styleClass="btn btn-register" />
+                        <h:commandButton value="Login" action="#{userBean.login}" styleClass="btn btn-login" />
+                    </h:panelGroup>
+                </h:panelGrid>
+            </h:form>
+
+<!--            <h:form id="usersListForm">-->
+<!--                <h3 class="form-title">Registered Users</h3>-->
+<!--                <h:dataTable value="#{userBean.userList}" var="user" border="1" cellpadding="5" styleClass="user-table">-->
+
+<!--                    <h:column>-->
+<!--                        <f:facet name="header">User Id</f:facet>-->
+<!--                        #{user.userId}-->
+<!--                    </h:column>-->
+
+<!--                    <h:column>-->
+<!--                        <f:facet name="header">Username</f:facet>-->
+<!--                        #{user.userName}-->
+<!--                    </h:column>-->
+
+<!--                </h:dataTable>-->
+<!--            </h:form>-->
+
+        </div>
+
+    </ui:define>
+</ui:composition>

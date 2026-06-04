@@ -1,0 +1,7 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(find \"C:/Users/Chindea Cosmin/Documents/Anul_I_Master/TPD/rebuild\" -type f -not -path '*/\\\\.git/*' -not -path '*/target/*' -not -path '*/node_modules/*' | head -200)"
+    ]
+  }
+}
