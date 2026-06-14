@@ -1,21 +1,15 @@
-<ui:composition xmlns="http://www.w3.org/1999/xhtml"
-                xmlns:h="jakarta.faces.html"
-                xmlns:ui="jakarta.faces.facelets"
-                xmlns:f="jakarta.faces.core"
-                template="/WEB-INF/layout/simple.xhtml">
+<ui:composition xmlns="http://www.w3.org/1999/xhtml" xmlns:h="jakarta.faces.html" xmlns:ui="jakarta.faces.facelets"
+    xmlns:f="jakarta.faces.core" template="/WEB-INF/layout/simple.xhtml">
 
     <ui:define name="headIncludes">
         <h:outputStylesheet library="css" name="home.css" />
     </ui:define>
 
     <ui:define name="wrapper">
-        <h:panelGroup layout="block"
-                      style="position:fixed; top:16px; right:16px; z-index:1000;">
+        <h:panelGroup layout="block" style="position:fixed; top:16px; right:16px; z-index:1000;">
             <h:form>
-                <h:commandButton value="Delete My Account"
-                                 action="#{userBean.deleteAccount}"
-                                 onclick="return confirm('Are you sure? This cannot be undone.');"
-                                 style="background:#dc3545; color:#fff; border:none;
+                <h:commandButton value="Delete My Account" action="#{userBean.deleteAccount}"
+                    onclick="return confirm('Are you sure? This cannot be undone.');" style="background:#dc3545; color:#fff; border:none;
                                 padding:10px 16px; border-radius:8px; font-weight:600;
                                 cursor:pointer;" />
             </h:form>
@@ -23,15 +17,18 @@
         <div class="form-container">
             <h2 class="form-title">Add a Memo Card</h2>
 
-            <h:form id="addCardForm" styleClass="form-block">
-                <h:messages globalOnly="true" layout="list"/>
+            <h:form id="addCardForm" styleClass="form-block" enctype="multipart/form-data">
+                <h:messages globalOnly="true" layout="list" />
                 <h:panelGrid columns="2" cellpadding="5" styleClass="form-grid">
                     <h:outputLabel for="title" value="Title:" />
                     <h:inputText id="title" value="#{cardBean.title}" required="true" styleClass="form-control" />
 
                     <h:outputLabel for="content" value="Content:" />
-                    <h:inputTextarea id="content" value="#{cardBean.content}" required="true"
-                                     styleClass="form-control" rows="3" />
+                    <h:inputTextarea id="content" value="#{cardBean.content}" required="true" styleClass="form-control"
+                        rows="3" />
+
+                    <h:outputLabel for="image" value="Image:" />
+                    <h:inputFile id="image" value="#{cardBean.image}" styleClass="form-control" />
 
                     <h:outputText />
                     <h:commandButton value="Add Card" action="#{cardBean.addCard}" styleClass="btn btn-register" />
@@ -51,33 +48,30 @@
                         <h:panelGroup rendered="#{not cardBean.editing or cardBean.selectedCardId ne card.id}">
                             <h3 class="card-title">#{card.title}</h3>
                             <p class="card-content">#{card.content}</p>
+                            <h:graphicImage value="#{card.imageUrl}" rendered="#{not empty card.imageUrl}"
+                                style="max-width:240px; width:100%; border-radius:8px; margin:12px 0; display:block;" />
 
-                            <h:commandLink value="Edit"
-                                           action="#{cardBean.beginEdit(card)}"
-                                           styleClass="btn btn-small"/>
-                            <h:commandLink value="Delete"
-                                           action="#{cardBean.deleteCard(card.id)}"
-                                           onclick="return confirm('Delete this card?');"
-                                           styleClass="btn btn-small btn-danger"/>
+                            <h:commandLink value="Edit" action="#{cardBean.beginEdit(card)}"
+                                styleClass="btn btn-small" />
+                            <h:commandLink value="Delete" action="#{cardBean.deleteCard(card.id)}"
+                                onclick="return confirm('Delete this card?');" styleClass="btn btn-small btn-danger" />
                         </h:panelGroup>
 
                         <!-- EDIT MODE -->
                         <h:panelGroup rendered="#{cardBean.editing and cardBean.selectedCardId eq card.id}">
                             <h:panelGrid columns="2" cellpadding="5" styleClass="form-grid">
                                 <h:outputLabel for="editTitle" value="Title:" />
-                                <h:inputText id="editTitle" value="#{cardBean.editTitle}" required="true" styleClass="form-control" />
+                                <h:inputText id="editTitle" value="#{cardBean.editTitle}" required="true"
+                                    styleClass="form-control" />
 
                                 <h:outputLabel for="editContent" value="Content:" />
                                 <h:inputTextarea id="editContent" value="#{cardBean.editContent}" required="true"
-                                                 styleClass="form-control" rows="3" />
+                                    styleClass="form-control" rows="3" />
                             </h:panelGrid>
 
-                            <h:commandLink value="Save"
-                                           action="#{cardBean.saveEdit}"
-                                           styleClass="btn btn-small btn-primary"/>
-                            <h:commandLink value="Cancel"
-                                           action="#{cardBean.cancelEdit}"
-                                           styleClass="btn btn-small"/>
+                            <h:commandLink value="Save" action="#{cardBean.saveEdit}"
+                                styleClass="btn btn-small btn-primary" />
+                            <h:commandLink value="Cancel" action="#{cardBean.cancelEdit}" styleClass="btn btn-small" />
                         </h:panelGroup>
 
                     </div>

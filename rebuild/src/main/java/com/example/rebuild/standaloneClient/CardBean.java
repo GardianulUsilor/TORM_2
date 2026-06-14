@@ -7,17 +7,20 @@ import jakarta.faces.application.FacesMessage;
 import jakarta.faces.context.FacesContext;
 import jakarta.faces.view.ViewScoped;
 import jakarta.inject.Named;
+import jakarta.servlet.http.Part;
 
+import java.io.IOException;
 import java.io.Serializable;
 import java.util.List;
 
 @Named("cardBean")
-@ViewScoped  // <-- was @RequestScoped
+@ViewScoped // <-- was @RequestScoped
 public class CardBean implements Serializable {
 
     // Add-card fields
     private String title;
     private String content;
+    private Part image;
 
     // Edit state
     private Integer selectedCardId;
@@ -28,16 +31,26 @@ public class CardBean implements Serializable {
     @EJB
     private CardService cardService;
 
+    @EJB
+    private com.example.rebuild.ejb.S3StorageService s3StorageService;
+
     // --- Add ---
     public void addCard() {
         Integer userId = (Integer) FacesContext.getCurrentInstance()
                 .getExternalContext().getSessionMap().get("userId");
-        if (userId == null) return;
+        if (userId == null)
+            return;
 
-        cardService.insertCard(title, content, userId);
-        clearAddFields();
-        FacesContext.getCurrentInstance().addMessage(null,
-                new FacesMessage(FacesMessage.SEVERITY_INFO, "Card added.", null));
+        try {
+            String imageUrl = uploadImageIfPresent(userId);
+            cardService.insertCard(title, content, userId, imageUrl);
+            clearAddFields();
+            FacesContext.getCurrentInstance().addMessage(null,
+                    new FacesMessage(FacesMessage.SEVERITY_INFO, "Card added.", null));
+        } catch (IllegalArgumentException | IllegalStateException | IOException e) {
+            FacesContext.getCurrentInstance().addMessage(null,
+                    new FacesMessage(FacesMessage.SEVERITY_ERROR, e.getMessage(), null));
+        }
     }
 
     // --- List (for current user) ---
@@ -57,7 +70,8 @@ public class CardBean implements Serializable {
 
     // --- Save edit ---
     public void saveEdit() {
-        if (selectedCardId == null) return;
+        if (selectedCardId == null)
+            return;
 
         // (Optional) ownership check before update
         Integer userId = (Integer) FacesContext.getCurrentInstance()
@@ -101,24 +115,75 @@ public class CardBean implements Serializable {
                 new FacesMessage(FacesMessage.SEVERITY_INFO, "Card deleted.", null));
 
         // if we deleted the one being edited, reset edit state
-        if (Integer.valueOf(cardId).equals(selectedCardId)) cancelEdit();
+        if (Integer.valueOf(cardId).equals(selectedCardId))
+            cancelEdit();
     }
 
-    private void clearAddFields() { title = ""; content = ""; }
+    private void clearAddFields() {
+        title = "";
+        content = "";
+    }
+
+    private String uploadImageIfPresent(int userId) throws IOException {
+        if (image == null || image.getSize() == 0) {
+            return null;
+        }
+        try (var inputStream = image.getInputStream()) {
+            return s3StorageService.uploadCardImage(
+                    inputStream,
+                    image.getSize(),
+                    image.getContentType(),
+                    image.getSubmittedFileName(),
+                    userId);
+        }
+    }
 
     // Getters & setters for JSF bindings
-    public String getTitle() { return title; }
-    public void setTitle(String title) { this.title = title; }
+    public String getTitle() {
+        return title;
+    }
 
-    public String getContent() { return content; }
-    public void setContent(String content) { this.content = content; }
+    public void setTitle(String title) {
+        this.title = title;
+    }
 
-    public Integer getSelectedCardId() { return selectedCardId; }
-    public boolean isEditing() { return editing; }
+    public String getContent() {
+        return content;
+    }
 
-    public String getEditTitle() { return editTitle; }
-    public void setEditTitle(String editTitle) { this.editTitle = editTitle; }
+    public void setContent(String content) {
+        this.content = content;
+    }
 
-    public String getEditContent() { return editContent; }
-    public void setEditContent(String editContent) { this.editContent = editContent; }
+    public Part getImage() {
+        return image;
+    }
+
+    public void setImage(Part image) {
+        this.image = image;
+    }
+
+    public Integer getSelectedCardId() {
+        return selectedCardId;
+    }
+
+    public boolean isEditing() {
+        return editing;
+    }
+
+    public String getEditTitle() {
+        return editTitle;
+    }
+
+    public void setEditTitle(String editTitle) {
+        this.editTitle = editTitle;
+    }
+
+    public String getEditContent() {
+        return editContent;
+    }
+
+    public void setEditContent(String editContent) {
+        this.editContent = editContent;
+    }
 }
