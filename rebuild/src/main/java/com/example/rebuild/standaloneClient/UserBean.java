@@ -13,7 +13,7 @@ import java.util.List;
 
 @Named("userBean")
 @ViewScoped
-public class UserBean implements Serializable{
+public class UserBean implements Serializable {
     private String name;
     private String password;
     private String id;
@@ -23,8 +23,8 @@ public class UserBean implements Serializable{
     private FirstStatelessEjbRemote firstStatelessEjb;
 
     @PostConstruct
-    public void init(){
-        //userList = firstStatelessEjb.getAllUsers();
+    public void init() {
+        // userList = firstStatelessEjb.getAllUsers();
         try {
             if (firstStatelessEjb == null) {
                 System.err.println("EJB injection failed: firstStatelessEjb is null");
@@ -37,11 +37,11 @@ public class UserBean implements Serializable{
         }
     }
 
-    public void addUser(){
+    public void addUser() {
         try {
             UserDTO existing = firstStatelessEjb.findByUsername(name);
             if (existing != null) {
-                FacesContext.getCurrentInstance().addMessage("userForm:username",
+                FacesContext.getCurrentInstance().addMessage(null,
                         new FacesMessage(FacesMessage.SEVERITY_ERROR,
                                 "Username already exists, pick another.", null));
                 return;
@@ -60,21 +60,32 @@ public class UserBean implements Serializable{
         }
     }
 
-    public void login(){
-        //firstStatelessEjb.getAllUsers();
+    public void login() {
+        // firstStatelessEjb.getAllUsers();
         try {
             UserDTO user = firstStatelessEjb.getUserByUsername(name, password);
-            id = String.valueOf(user.getUserId());
             if (user != null && user.getUserPassword().equals(password)) {
+                id = String.valueOf(user.getUserId());
                 System.out.println("Login successful for user: " + name);
                 FacesContext.getCurrentInstance().getExternalContext().getSessionMap().put("userId", user.getUserId());
                 FacesContext.getCurrentInstance().getExternalContext().redirect("home.xhtml");
             } else {
                 System.out.println("Login failed for user: " + name);
+                FacesContext.getCurrentInstance().addMessage(null,
+                        new FacesMessage(FacesMessage.SEVERITY_ERROR,
+                                "Invalid username or password.", null));
             }
         } catch (Exception e) {
             System.err.println("Error during login: " + e.getMessage());
+            FacesContext.getCurrentInstance().addMessage(null,
+                    new FacesMessage(FacesMessage.SEVERITY_ERROR,
+                            "Login failed. Please try again.", null));
         }
+    }
+
+    public String logout() {
+        FacesContext.getCurrentInstance().getExternalContext().invalidateSession();
+        return "users.xhtml?faces-redirect=true";
     }
 
     public String deleteAccount() {
@@ -104,8 +115,6 @@ public class UserBean implements Serializable{
         return null; // stay on the same page if something went wrong
     }
 
-
-
     public String getName() {
         return name;
     }
@@ -117,15 +126,19 @@ public class UserBean implements Serializable{
     public List<UserDTO> getUserList() {
         return userList;
     }
+
     public void setPassword(String password) {
         this.password = password;
     }
+
     public String getPassword() {
         return password;
     }
+
     public String getId() {
         return id;
     }
+
     public void setId(String id) {
         this.id = id;
     }
